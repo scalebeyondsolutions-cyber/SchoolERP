@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "db:init": "node src/db/init.js",
+    "db:migrate:mysql": "node src/db/migrate-mysql-to-postgres.js",
     "test": "node --test"
   },
   "dependencies": {
