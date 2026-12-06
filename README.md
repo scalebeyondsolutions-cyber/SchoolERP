@@ -17,6 +17,14 @@ A server-rendered SchoolERP starter built with Node.js, Express, EJS, Bootstrap,
 
 The master login ID is `masteradmin`; its password is the `MASTER_ADMIN_PASSWORD` value from `.env`. The originally requested `Pass@1234` can be used for a local demonstration, but use a unique strong password for any shared or deployed environment.
 
+## Deploy to Vercel
+
+- Deploy from the repository root; `api/index.js` is the serverless entry point and `vercel.json` routes application requests to it.
+- Configure `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `SESSION_SECRET`, and `PERSONAL_DATA_ENCRYPTION_KEY` in the Vercel project's environment variables for every environment you use. `MASTER_ADMIN_PASSWORD` is only needed when initializing the database.
+- Use a reachable managed MySQL database. Initialize its schema and master account separately with `npm run db:init` using that database's connection settings before signing in.
+- Vercel's function filesystem is temporary. This project writes uploaded logos and profile images to `/tmp` on Vercel, so uploads are not durable and may disappear between function instances. Use persistent object storage before relying on uploads in production.
+- If a deployment still returns `FUNCTION_INVOCATION_FAILED`, check the deployment's Function Logs in Vercel; the error page's request ID alone does not identify the thrown exception.
+
 When a master admin creates an institution, the app transactionally creates its `School Administrator` role and initial administrator. The initial institution login is `admin.<institution-code>` with password `admin@123`; change it before using the account outside a local demo.
 
 ## Tenant and page access model

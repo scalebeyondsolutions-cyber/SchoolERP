@@ -1,11 +1,12 @@
 const express = require('express');
 const path = require('path');
+const storagePaths = require('../storage-paths');
 const pool = require('../db');
 const { findLinkedStudent, listLinkedStudents } = require('../services/parent-students');
 const { getRoleLandingPath } = require('../services/role-landing-page');
 
 const router = express.Router();
-const imageDirectory = path.join(__dirname, '..', '..', 'storage', 'student-images');
+const imageDirectory = storagePaths.studentImages;
 
 function requireParentAccount(req, res, next) {
   if (req.session.user.userType !== 'parent' || !req.session.user.roleIsParent) {

@@ -5,6 +5,7 @@ const flash = require('connect-flash');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const pool = require('./db');
+const storagePaths = require('./storage-paths');
 const MySQLStore = require('./session-store');
 const { attachUser, requireAuth, requireMaster, requireTenant } = require('./middleware/auth');
 const authRoutes = require('./routes/auth');
@@ -13,6 +14,7 @@ const parentRoutes = require('./routes/parent');
 const { findLinkedStudent } = require('./services/parent-students');
 
 const app = express();
+if (process.env.VERCEL) app.set('trust proxy', 1);
 const sessionStore = new MySQLStore(pool);
 
 app.set('view engine', 'ejs');
@@ -21,7 +23,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(morgan('dev'));
 app.use(express.urlencoded({ extended: false, limit: '1mb' }));
 app.use(express.static(path.join(__dirname, '..', 'public')));
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use('/uploads', express.static(storagePaths.uploads));
 app.use(session({
   name: 'schoolerp.sid',
   secret: process.env.SESSION_SECRET || 'development-only-change-me',

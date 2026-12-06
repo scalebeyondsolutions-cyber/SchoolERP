@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const storagePaths = require('../storage-paths');
 const pool = require('../db');
 const { requirePage } = require('../middleware/auth');
 const { encryptField, decryptField } = require('../security/field-encryption');
@@ -10,7 +11,7 @@ const { encryptField, decryptField } = require('../security/field-encryption');
 const router = express.Router();
 const PAGE_SIZE = 25;
 const BASE_PATH = '/admin/pages/students';
-const uploadDirectory = path.join(__dirname, '..', '..', 'storage', 'student-images');
+const uploadDirectory = storagePaths.studentImages;
 const metadataFields = [
   ['title_value_id', 'title'],
   ['gender_value_id', 'gender'],

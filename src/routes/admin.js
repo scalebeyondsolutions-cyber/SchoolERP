@@ -3,13 +3,14 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const storagePaths = require('../storage-paths');
 const pool = require('../db');
 const { DEFAULT_META_DATA } = require('../db/catalog');
 const { requireMaster, requireTenant, requirePage, requirePageFromParam } = require('../middleware/auth');
 const schoolDataRoutes = require('./school-data');
 
 const router = express.Router();
-const uploadDir = path.join(__dirname, '..', '..', 'uploads');
+const uploadDir = storagePaths.uploads;
 fs.mkdirSync(uploadDir, { recursive: true });
 const upload = multer({
   storage: multer.diskStorage({
