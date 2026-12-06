@@ -1,8 +1,9 @@
-<%- include('partials/start', { title }) %>
+<% const pageUser = typeof currentUser === 'undefined' ? null : currentUser; %>
+<%- include('partials/start', { title, currentUser: pageUser }) %>
 <div class="content-card error-card">
   <div class="error-icon"><i class="bi bi-exclamation-circle"></i></div>
   <h2><%= title %></h2>
   <p class="text-secondary"><%= message %></p>
-  <a class="btn btn-primary" href="<%= currentUser ? '/dashboard' : '/login' %>">Return to <%= currentUser ? 'dashboard' : 'sign in' %></a>
+  <a class="btn btn-primary" href="<%= pageUser ? '/dashboard' : '/login' %>">Return to <%= pageUser ? 'dashboard' : 'sign in' %></a>
 </div>
-<%- include('partials/end') %>
+<%- include('partials/end', { currentUser: pageUser }) %>

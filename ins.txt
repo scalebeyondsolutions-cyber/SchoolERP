@@ -1,3 +1,12 @@
 DB User name
 
 Pass word : ScaleBeyond@1234
+
+
+postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.rodiancgxaxdacrzpmbf.supabase.co:5432/postgres
+
+
+SUPABASE_URL=https://rodiancgxaxdacrzpmbf.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_ddaSrdxgswwfGaNjmjgLbA_wN5sdbvs
+SUPABASE_SECRET_KEY=SET_IN_VERCEL_ONLY
+SUPABASE_JWKS_URL=https://rodiancgxaxdacrzpmbf.supabase.co/auth/v1/.well-known/jwks.json
