@@ -1,0 +1,87 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div><h3>Students</h3><p class="text-secondary mb-0">Manage student records and portal access.</p></div>
+    <a class="btn btn-primary" href="<%= basePath %>/new"><i class="bi bi-plus-lg me-1"></i>Add Student</a>
+  </div>
+  <form class="row g-2 align-items-end mb-3" method="get" action="<%= basePath %>">
+    <div class="col-lg-5">
+      <label class="form-label" for="studentSearch">Search students</label>
+      <input class="form-control" id="studentSearch" type="search" name="search" value="<%= search %>" placeholder="Name, mobile, email, registration no., or student ID">
+    </div>
+    <div class="col-md-3 col-lg-2">
+      <label class="form-label" for="studentClass">Class</label>
+      <select class="form-select" id="studentClass" name="class_id">
+        <option value="">All classes</option>
+        <% classOptions.forEach((item) => { %>
+          <option value="<%= item.id %>" <%= String(classId || '') === String(item.id) ? 'selected' : '' %>><%= item.name %><%= item.is_active ? '' : ' (Inactive)' %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-3 col-lg-2">
+      <label class="form-label" for="studentSection">Section</label>
+      <select class="form-select" id="studentSection" name="section_id">
+        <option value="">All sections</option>
+        <% sectionOptions.forEach((item) => { %>
+          <option value="<%= item.id %>" data-class-id="<%= item.class_id %>" <%= String(sectionId || '') === String(item.id) ? 'selected' : '' %>><%= item.name %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-3 col-lg-3 d-flex gap-2">
+      <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search me-1"></i>Search</button>
+      <% if (search || classId || sectionId) { %><a class="btn btn-light" href="<%= basePath %>">Clear</a><% } %>
+    </div>
+  </form>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="small text-secondary">Showing <%= totalRecords ? (currentPage - 1) * pageSize + 1 : 0 %>–<%= Math.min(currentPage * pageSize, totalRecords) %> of <%= totalRecords %></span>
+    <span class="small text-secondary">25 records per page</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Student ID</th><th>Student Name</th><th>Class</th><th>Section</th><th>Registration No</th><th>Mobile No</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% rows.forEach((item) => { %>
+          <tr>
+            <td><%= item.student_code || '—' %></td>
+            <td class="fw-semibold"><%= [item.title, item.first_name, item.last_name].filter(Boolean).join(' ') %></td>
+            <td><%= item.class_name || '—' %></td>
+            <td><%= item.section_name || '—' %></td>
+            <td><%= item.admission_no %></td>
+            <td><%= item.mobile_no || '—' %></td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="<%= basePath %>/<%= item.id %>/edit"><i class="bi bi-pencil me-1"></i>Edit</a></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="7" class="empty-state">No students found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+  <% if (totalPages > 1) { %>
+    <nav class="mt-3" aria-label="Student pagination">
+      <ul class="pagination pagination-sm justify-content-end mb-0">
+        <li class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>">
+          <a class="page-link" href="<%= basePath %>?search=<%= encodeURIComponent(search) %>&amp;class_id=<%= classId || '' %>&amp;section_id=<%= sectionId || '' %>&amp;page=<%= currentPage - 1 %>">Previous</a>
+        </li>
+        <li class="page-item active" aria-current="page"><span class="page-link"><%= currentPage %> / <%= totalPages %></span></li>
+        <li class="page-item <%= currentPage >= totalPages ? 'disabled' : '' %>">
+          <a class="page-link" href="<%= basePath %>?search=<%= encodeURIComponent(search) %>&amp;class_id=<%= classId || '' %>&amp;section_id=<%= sectionId || '' %>&amp;page=<%= currentPage + 1 %>">Next</a>
+        </li>
+      </ul>
+    </nav>
+  <% } %>
+</div>
+<script>
+  const studentClassFilter = document.getElementById('studentClass');
+  const studentSectionFilter = document.getElementById('studentSection');
+  function filterStudentSections(selectValue) {
+    Array.from(studentSectionFilter.options).forEach((option) => {
+      const visible = !option.value || !studentClassFilter.value || option.dataset.classId === studentClassFilter.value;
+      option.hidden = !visible;
+      option.disabled = !visible;
+    });
+    if (selectValue !== undefined) studentSectionFilter.value = selectValue;
+    else if (studentSectionFilter.selectedOptions.length && studentSectionFilter.selectedOptions[0].disabled) studentSectionFilter.value = '';
+  }
+  studentClassFilter.addEventListener('change', () => filterStudentSections(''));
+  filterStudentSections();
+</script>
+<%- include('../partials/end') %>

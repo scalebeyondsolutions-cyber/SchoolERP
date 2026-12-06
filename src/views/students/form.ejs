@@ -1,0 +1,329 @@
+<%- include('../partials/start', { title }) %>
+<% const isEdit = Boolean(student); %>
+<div class="content-card mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h3><%= isEdit ? 'Edit student' : 'Add student' %></h3>
+      <p class="text-secondary mb-0"><%= isEdit ? `${student.student_code || student.admission_no} · ${student.first_name} ${student.last_name || ''}` : 'Enter student, family, academic, and portal details.' %></p>
+    </div>
+    <a class="btn btn-light" href="<%= basePath %>"><i class="bi bi-arrow-left me-1"></i>Back to Students</a>
+  </div>
+  <% if (isEdit) { %>
+    <ul class="nav nav-tabs" role="tablist">
+      <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#basic" type="button" role="tab">Basic Details</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#parents" type="button" role="tab">Parent Details</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#academic" type="button" role="tab">Academic Details</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#logins" type="button" role="tab">Login Details</button></li>
+    </ul>
+  <% } %>
+  <div class="pt-3">
+    <form class="form-card" id="studentForm" method="post" enctype="multipart/form-data" novalidate action="<%= isEdit ? `${basePath}/${student.id}` : basePath %>">
+      <div class="<%= isEdit ? 'tab-content' : '' %>">
+      <div id="basic" class="<%= isEdit ? 'tab-pane fade show active' : '' %>">
+      <section class="mb-4">
+        <h4 class="h6 border-bottom pb-2 mb-3">Basic Details</h4>
+        <div class="row g-3">
+          <% const basicMetaFields = [
+            ['title_value_id', 'title', 'Title'],
+            ['gender_value_id', 'gender', 'Gender'],
+            ['admission_category_value_id', 'admission_category', 'Admission Category'],
+            ['religion_value_id', 'religion', 'Religion'],
+            ['community_value_id', 'community', 'Community'],
+            ['student_type_value_id', 'student_type', 'Student Type'],
+            ['blood_group_value_id', 'blood_group', 'Blood Group']
+          ]; %>
+          <div class="col-md-4"><label class="form-label" for="student_code">Student ID *</label><input class="form-control" id="student_code" name="student_code" maxlength="40" value="<%= student ? student.student_code || '' : '' %>" required></div>
+          <div class="col-md-4"><label class="form-label" for="first_name">First Name *</label><input class="form-control" id="first_name" name="first_name" maxlength="100" value="<%= student ? student.first_name : '' %>" required></div>
+          <div class="col-md-4"><label class="form-label" for="last_name">Last Name</label><input class="form-control" id="last_name" name="last_name" maxlength="100" value="<%= student ? student.last_name || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="roll_no">Roll No</label><input class="form-control" id="roll_no" name="roll_no" maxlength="40" value="<%= student ? student.roll_no || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="admission_no">Registration No *</label><input class="form-control" id="admission_no" name="admission_no" maxlength="40" value="<%= student ? student.admission_no : '' %>" required></div>
+          <% basicMetaFields.forEach(([field, code, label]) => { %>
+            <div class="col-md-4">
+              <label class="form-label" for="<%= field %>"><%= label %></label>
+              <select class="form-select" id="<%= field %>" name="<%= field %>">
+                <option value="">Select <%= label.toLowerCase() %></option>
+                <% (metadataOptions[code] || []).forEach((item) => { %>
+                  <option value="<%= item.id %>" <%= student && String(student[field] || '') === String(item.id) ? 'selected' : '' %>><%= item.value_name %><%= item.is_active ? '' : ' (Inactive)' %></option>
+                <% }) %>
+              </select>
+            </div>
+          <% }) %>
+          <div class="col-md-4"><label class="form-label" for="mobile_no">Mobile No</label><input class="form-control" id="mobile_no" name="mobile_no" maxlength="30" value="<%= student ? student.mobile_no || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" maxlength="190" value="<%= student ? student.email || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="date_of_birth">Date Of Birth</label><input class="form-control" id="date_of_birth" name="date_of_birth" type="date" value="<%= student ? student.date_of_birth : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="nationality">Nationality</label><input class="form-control" id="nationality" name="nationality" maxlength="100" value="<%= student ? student.nationality || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="aadhaar">Aadhaar No</label><input class="form-control" id="aadhaar" name="aadhaar" maxlength="40" autocomplete="off" value="<%= student ? student.aadhaar || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="caste">Caste</label><input class="form-control" id="caste" name="caste" maxlength="100" value="<%= student ? student.caste || '' : '' %>"></div>
+          <div class="col-12"><label class="form-label" for="address">Address</label><textarea class="form-control" id="address" name="address" rows="2" maxlength="5000"><%= student ? student.address || '' : '' %></textarea></div>
+          <div class="col-md-3"><label class="form-label" for="country">Country</label><input class="form-control" id="country" name="country" maxlength="100" value="<%= student ? student.country || '' : '' %>"></div>
+          <div class="col-md-3"><label class="form-label" for="state">State</label><input class="form-control" id="state" name="state" maxlength="100" value="<%= student ? student.state || '' : '' %>"></div>
+          <div class="col-md-3"><label class="form-label" for="district">District</label><input class="form-control" id="district" name="district" maxlength="100" value="<%= student ? student.district || '' : '' %>"></div>
+          <div class="col-md-3"><label class="form-label" for="city">City</label><input class="form-control" id="city" name="city" maxlength="100" value="<%= student ? student.city || '' : '' %>"></div>
+        </div>
+      </section>
+      </div>
+      <div id="parents" class="<%= isEdit ? 'tab-pane fade' : '' %>">
+      <section class="mb-4">
+        <h4 class="h6 border-bottom pb-2 mb-3">Parent Details</h4>
+        <div class="row g-3">
+          <% const parentMetaOptions = metadataOptions.blood_group || []; %>
+          <% const familyFields = [
+            ['father', 'Father'], ['mother', 'Mother']
+          ]; %>
+          <% familyFields.forEach(([prefix, label]) => { %>
+            <div class="col-12 mt-3"><h5 class="h6 mb-0"><%= label %></h5></div>
+            <div class="col-md-4"><label class="form-label" for="<%= prefix %>_name"><%= label %> Name</label><input class="form-control" id="<%= prefix %>_name" name="<%= prefix %>_name" maxlength="150" value="<%= student ? student[`${prefix}_name`] || '' : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="<%= prefix %>_mobile_no"><%= label %> Mobile No</label><input class="form-control" id="<%= prefix %>_mobile_no" name="<%= prefix %>_mobile_no" maxlength="30" value="<%= student ? student[`${prefix}_mobile_no`] || '' : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="<%= prefix %>_email"><%= label %> Email</label><input class="form-control" id="<%= prefix %>_email" name="<%= prefix %>_email" type="email" maxlength="190" value="<%= student ? student[`${prefix}_email`] || '' : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="<%= prefix %>_education"><%= label %> Education</label><input class="form-control" id="<%= prefix %>_education" name="<%= prefix %>_education" maxlength="150" value="<%= student ? student[`${prefix}_education`] || '' : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="<%= prefix %>_profession"><%= label %> Profession</label><input class="form-control" id="<%= prefix %>_profession" name="<%= prefix %>_profession" maxlength="150" value="<%= student ? student[`${prefix}_profession`] || '' : '' %>"></div>
+            <div class="col-md-4">
+              <label class="form-label" for="<%= prefix %>_blood_group_value_id"><%= label %> Blood Group</label>
+              <select class="form-select" id="<%= prefix %>_blood_group_value_id" name="<%= prefix %>_blood_group_value_id">
+                <option value="">Select blood group</option>
+                <% parentMetaOptions.forEach((item) => { %>
+                  <% const field = `${prefix}_blood_group_value_id`; %>
+                  <option value="<%= item.id %>" <%= student && String(student[field] || '') === String(item.id) ? 'selected' : '' %>><%= item.value_name %><%= item.is_active ? '' : ' (Inactive)' %></option>
+                <% }) %>
+              </select>
+            </div>
+          <% }) %>
+          <div class="col-12 mt-3"><h5 class="h6 mb-0">Guardian</h5></div>
+          <div class="col-md-4"><label class="form-label" for="guardian_name">Guardian Name</label><input class="form-control" id="guardian_name" name="guardian_name" maxlength="150" value="<%= student ? student.guardian_name || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="guardian_mobile_no">Guardian Mobile No</label><input class="form-control" id="guardian_mobile_no" name="guardian_mobile_no" maxlength="30" value="<%= student ? student.guardian_mobile_no || '' : '' %>"></div>
+          <div class="col-md-4"><label class="form-label" for="guardian_email">Guardian Email</label><input class="form-control" id="guardian_email" name="guardian_email" type="email" maxlength="190" value="<%= student ? student.guardian_email || '' : '' %>"></div>
+        </div>
+      </section>
+      </div>
+      <div id="academic" class="<%= isEdit ? 'tab-pane fade' : '' %>">
+      <section class="mb-4">
+        <h4 class="h6 border-bottom pb-2 mb-3">Academic Details</h4>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label" for="admission_year">Admission Year</label><input class="form-control" id="admission_year" name="admission_year" maxlength="30" value="<%= student ? student.admission_year || '' : '' %>"></div>
+          <div class="col-md-4">
+            <label class="form-label" for="admitted_class_id">Student Admitted Class</label>
+            <select class="form-select" id="admitted_class_id" name="admitted_class_id">
+              <option value="">Select class</option>
+              <% classes.forEach((item) => { %><option value="<%= item.id %>" <%= student && String(student.admitted_class_id || '') === String(item.id) ? 'selected' : '' %>><%= item.name %><%= item.is_active ? '' : ' (Inactive)' %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="academic_year_id">Academic Year</label>
+            <select class="form-select" id="academic_year_id" name="academic_year_id">
+              <option value="">Select academic year</option>
+              <% academicYears.forEach((item) => { %><option value="<%= item.id %>" <%= student && String(student.academic_year_id || '') === String(item.id) ? 'selected' : '' %>><%= item.name %><%= item.is_active ? '' : ' (Inactive)' %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="class_id">Class</label>
+            <select class="form-select" id="class_id" name="class_id">
+              <option value="">Select class</option>
+              <% classes.forEach((item) => { %><option value="<%= item.id %>" <%= student && String(student.class_id || '') === String(item.id) ? 'selected' : '' %>><%= item.name %><%= item.is_active ? '' : ' (Inactive)' %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label" for="section_id">Section</label>
+            <select class="form-select" id="section_id" name="section_id">
+              <option value="">Select section</option>
+              <% sections.forEach((item) => { %><option value="<%= item.id %>" data-class-id="<%= item.class_id %>" <%= student && String(student.section_id || '') === String(item.id) ? 'selected' : '' %>><%= item.class_name %> - <%= item.name %><%= item.is_active ? '' : ' (Inactive)' %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-md-4"><label class="form-label" for="date_of_enrol">Date Of Enrol</label><input class="form-control" id="date_of_enrol" name="date_of_enrol" type="date" value="<%= student ? student.date_of_enrol : '' %>"></div>
+          <% const academicMetaFields = [
+            ['admission_status_value_id', 'admission_status', 'Admission Status'],
+            ['fee_category_value_id', 'fee_category', 'Fee Category']
+          ]; %>
+          <% academicMetaFields.forEach(([field, code, label]) => { %>
+            <div class="col-md-4">
+              <label class="form-label" for="<%= field %>"><%= label %></label>
+              <select class="form-select" id="<%= field %>" name="<%= field %>">
+                <option value="">Select <%= label.toLowerCase() %></option>
+                <% (metadataOptions[code] || []).forEach((item) => { %><option value="<%= item.id %>" <%= student && String(student[field] || '') === String(item.id) ? 'selected' : '' %>><%= item.value_name %><%= item.is_active ? '' : ' (Inactive)' %></option><% }) %>
+              </select>
+            </div>
+          <% }) %>
+          <div class="col-md-4"><label class="form-label" for="emis_no">EMIS No</label><input class="form-control" id="emis_no" name="emis_no" maxlength="50" value="<%= student ? student.emis_no || '' : '' %>"></div>
+        </div>
+      </section>
+      </div>
+      <div id="logins" class="<%= isEdit ? 'tab-pane fade' : '' %>">
+      <section class="mb-4">
+        <h4 class="h6 border-bottom pb-2 mb-3">Login Details</h4>
+        <div class="row g-3">
+          <div class="col-12"><label class="form-check-label"><input class="form-check-input me-2" id="is_parent_portal" type="checkbox" name="is_parent_portal" <%= student && student.is_parent_portal ? 'checked' : '' %>>Is Parent Portal</label></div>
+          <div class="col-md-4 d-flex align-items-center">
+            <label class="form-check-label"><input class="form-check-input me-2" id="link_existing_id" type="checkbox" name="link_existing_id" <%= linkedParentUser ? 'checked' : '' %>>Link with Existing ID</label>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label" for="parent_search">Search existing Parent ID</label>
+            <input class="form-control" id="parent_search" type="search" placeholder="Search parent login ID or name" autocomplete="off">
+            <div id="parentSearchResults" class="list-group mt-1" role="listbox"></div>
+            <div id="selectedParent" class="form-text" aria-live="polite"><% if (linkedParentUser) { %>Linked: <%= linkedParentUser.display_name %> (<%= linkedParentUser.username %>)<% } %></div>
+            <input type="hidden" id="existing_parent_user_id" name="existing_parent_user_id" value="<%= linkedParentUser ? linkedParentUser.id : '' %>">
+          </div>
+          <div class="col-md-4"><label class="form-label" for="parent_login_id">Parent ID</label><input class="form-control" id="parent_login_id" name="parent_login_id" maxlength="80" value="<%= student ? student.parent_login_id || '' : '' %>" data-parent-new autocomplete="username"></div>
+          <div class="col-md-4"><label class="form-label" for="parent_password">Parent Password</label><input class="form-control" id="parent_password" name="parent_password" type="password" minlength="8" data-parent-new autocomplete="new-password"></div>
+          <div class="col-md-4">
+            <label class="form-label" for="parent_role_id">Parent Role</label>
+            <select class="form-select" id="parent_role_id" name="parent_role_id" data-parent-new>
+              <option value="">Select a role</option>
+              <% roles.filter((role) => role.is_parent).forEach((role) => { %><option value="<%= role.id %>" <%= student && String(student.parent_role_id || '') === String(role.id) ? 'selected' : '' %>><%= role.name %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-12"><label class="form-check-label"><input class="form-check-input me-2" id="is_student_portal" type="checkbox" name="is_student_portal" <%= student && student.is_student_portal ? 'checked' : '' %>>Is Student Portal</label></div>
+          <div class="col-md-4"><label class="form-label" for="student_password">Student Password</label><input class="form-control" id="student_password" name="student_password" type="password" minlength="8" autocomplete="new-password"></div>
+          <div class="col-md-4">
+            <label class="form-label" for="student_role_id">Student Role</label>
+            <select class="form-select" id="student_role_id" name="student_role_id">
+              <option value="">Select a role</option>
+              <% roles.filter((role) => !role.is_parent).forEach((role) => { %><option value="<%= role.id %>" <%= student && String(student.student_role_id || '') === String(role.id) ? 'selected' : '' %>><%= role.name %></option><% }) %>
+            </select>
+          </div>
+          <div class="col-md-4 d-flex align-items-end"><span class="form-text">The Student Portal login ID is the Student ID entered in Basic Details. Leave a portal password blank when editing to keep it.</span></div>
+        </div>
+      </section>
+      <section class="mb-4">
+        <h4 class="h6 border-bottom pb-2 mb-3">Image and Status</h4>
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label" for="image">Image</label><input class="form-control" id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp"><div class="form-text">PNG, JPEG, or WebP; maximum 2 MB.</div></div>
+          <div class="col-md-3 d-flex align-items-center"><label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" <%= student ? (student.is_active ? 'checked' : '') : 'checked' %>>Is Active</label></div>
+          <div class="col-md-2 d-flex align-items-center"><label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_hostel" <%= student && student.is_hostel ? 'checked' : '' %>>Is Hostel</label></div>
+          <div class="col-md-3 d-flex align-items-center"><label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_transport" <%= student && student.is_transport ? 'checked' : '' %>>Is Transport</label></div>
+          <% if (student && student.image_path) { %><div class="col-12"><img src="<%= basePath %>/<%= student.id %>/image" alt="Current student photo" class="rounded" width="88" height="88" style="object-fit:cover"></div><% } %>
+        </div>
+      </section>
+      </div>
+      </div>
+      <div class="form-actions">
+        <a class="btn btn-light" href="<%= basePath %>">Cancel</a>
+        <button class="btn btn-primary" type="submit"><%= isEdit ? 'Save Student Details' : 'Add Student' %></button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  const portalParent = document.getElementById('is_parent_portal');
+  const linkExisting = document.getElementById('link_existing_id');
+  const existingParentId = document.getElementById('existing_parent_user_id');
+  const parentSearch = document.getElementById('parent_search');
+  const parentResults = document.getElementById('parentSearchResults');
+  const selectedParent = document.getElementById('selectedParent');
+  const parentLoginId = document.getElementById('parent_login_id');
+  const parentPassword = document.getElementById('parent_password');
+  const parentRole = document.getElementById('parent_role_id');
+  const studentPortal = document.getElementById('is_student_portal');
+  const studentPassword = document.getElementById('student_password');
+  const studentRole = document.getElementById('student_role_id');
+  const studentForm = document.getElementById('studentForm');
+
+  function updatePortalFields() {
+    const parentEnabled = portalParent.checked;
+    const linked = parentEnabled && linkExisting.checked;
+    linkExisting.disabled = !parentEnabled;
+    parentSearch.disabled = !linked;
+    document.querySelectorAll('[data-parent-new]').forEach((field) => {
+      field.disabled = !parentEnabled || linked;
+      field.required = parentEnabled && !linked;
+    });
+    if (!parentEnabled) parentResults.replaceChildren();
+    const studentEnabled = studentPortal.checked;
+    studentPassword.disabled = !studentEnabled;
+    studentRole.disabled = !studentEnabled;
+    studentRole.required = studentEnabled;
+    studentPassword.required = studentEnabled && !<%= isEdit && student.user_id ? 'true' : 'false' %>;
+  }
+
+  portalParent.addEventListener('change', updatePortalFields);
+  linkExisting.addEventListener('change', () => {
+    if (!linkExisting.checked) {
+      existingParentId.value = '';
+      selectedParent.textContent = '';
+      parentSearch.value = '';
+      parentLoginId.value = '';
+      parentPassword.value = '';
+      parentRole.value = '';
+    }
+    updatePortalFields();
+  });
+  studentPortal.addEventListener('change', updatePortalFields);
+  updatePortalFields();
+
+  studentForm.addEventListener('submit', (event) => {
+    if (portalParent.checked && linkExisting.checked && !existingParentId.value) {
+      event.preventDefault();
+      selectedParent.textContent = 'Select an existing parent account from the search results.';
+      showLoginTab();
+      parentSearch.focus();
+      return;
+    }
+    if (studentForm.checkValidity()) return;
+    event.preventDefault();
+    const invalidField = studentForm.querySelector(':invalid');
+    const pane = invalidField && invalidField.closest('.tab-pane');
+    const tabButton = pane && document.querySelector(`[data-bs-target="#${pane.id}"]`);
+    if (tabButton && window.bootstrap) {
+      tabButton.addEventListener('shown.bs.tab', () => invalidField.reportValidity(), { once: true });
+      bootstrap.Tab.getOrCreateInstance(tabButton).show();
+    } else if (invalidField) {
+      invalidField.reportValidity();
+    }
+  });
+
+  function showLoginTab() {
+    const loginTab = document.querySelector('[data-bs-target="#logins"]');
+    if (loginTab && window.bootstrap) bootstrap.Tab.getOrCreateInstance(loginTab).show();
+  }
+
+  let parentSearchTimer;
+  parentSearch.addEventListener('input', () => {
+    window.clearTimeout(parentSearchTimer);
+    parentSearchTimer = window.setTimeout(async () => {
+      const query = parentSearch.value.trim();
+      parentResults.replaceChildren();
+      if (query.length < 2 || !portalParent.checked || !linkExisting.checked) return;
+      try {
+        const response = await fetch(`<%= basePath %>/parent-users?search=${encodeURIComponent(query)}`, {
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) throw new Error('Parent account search failed.');
+        const data = await response.json();
+        data.users.forEach((user) => {
+          const option = document.createElement('button');
+          option.type = 'button';
+          option.className = 'list-group-item list-group-item-action';
+          option.textContent = `${user.display_name} (${user.username})${user.role_name ? ` · ${user.role_name}` : ''}`;
+          option.addEventListener('click', () => {
+            existingParentId.value = user.id;
+            parentLoginId.value = user.username;
+            parentRole.value = user.role_id || '';
+            selectedParent.textContent = `Linked: ${user.display_name} (${user.username})`;
+            parentResults.replaceChildren();
+          });
+          parentResults.appendChild(option);
+        });
+      } catch (error) {
+        selectedParent.textContent = 'Unable to search parent accounts. Please try again.';
+      }
+    }, 250);
+  });
+
+  const classSelect = document.getElementById('class_id');
+  const sectionSelect = document.getElementById('section_id');
+  function filterSections(selectedValue) {
+    Array.from(sectionSelect.options).forEach((option) => {
+      const visible = !option.value || !classSelect.value || option.dataset.classId === classSelect.value;
+      option.hidden = !visible;
+      option.disabled = !visible;
+    });
+    if (selectedValue !== undefined) sectionSelect.value = selectedValue;
+    else if (sectionSelect.selectedOptions.length && sectionSelect.selectedOptions[0].disabled) sectionSelect.value = '';
+  }
+  classSelect.addEventListener('change', () => filterSections(''));
+  filterSections();
+
+  <% if (isEdit) { %>
+    const requestedTab = document.querySelector(`[data-bs-target="${window.location.hash}"]`);
+    if (requestedTab) document.addEventListener('DOMContentLoaded', () => bootstrap.Tab.getOrCreateInstance(requestedTab).show());
+  <% } %>
+</script>
+<%- include('../partials/end') %>

@@ -1,0 +1,41 @@
+<%- include('../partials/start', { title }) %>
+<form class="content-card form-card" method="post" action="/admin/institutions" enctype="multipart/form-data">
+  <h3>Institution details</h3>
+  <p class="text-secondary mb-4">Add the institution, assign modules, and create its initial administrator.</p>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="organization_id">Organization *</label>
+      <select class="form-select" id="organization_id" name="organization_id" required>
+        <option value="">Select an organization</option>
+        <% organizations.forEach((organization) => { %><option value="<%= organization.id %>"><%= organization.name %> (<%= organization.code %>)</option><% }) %>
+      </select>
+    </div>
+    <% fields.forEach(([key, label, type]) => { %>
+      <div class="col-md-6">
+        <label class="form-label" for="<%= key %>"><%= label %><%= ['code', 'name'].includes(key) ? ' *' : '' %></label>
+        <input class="form-control" id="<%= key %>" name="<%= key %>" type="<%= type || 'text' %>" <%= ['code', 'name'].includes(key) ? 'required' : '' %>>
+      </div>
+    <% }) %>
+    <div class="col-md-6"><label class="form-label" for="license_valid_from">License Valid From</label><input class="form-control" type="date" id="license_valid_from" name="license_valid_from"></div>
+    <div class="col-md-6"><label class="form-label" for="license_valid_to">License Valid To</label><input class="form-control" type="date" id="license_valid_to" name="license_valid_to"></div>
+    <div class="col-md-6">
+      <label class="form-label" for="logo">Logo</label>
+      <input class="form-control" type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp">
+      <div class="form-text">PNG, JPEG, or WebP; maximum 2 MB.</div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="is_active">Status</label>
+      <select class="form-select" name="is_active" id="is_active"><option value="on" selected>Active</option><option value="off">Inactive</option></select>
+    </div>
+    <div class="col-12">
+      <label class="form-label d-block">Modules</label>
+      <div class="module-grid">
+        <% modules.forEach((module) => { %>
+          <label class="module-option"><input class="form-check-input" type="checkbox" name="modules" value="<%= module.id %>"><span><%= module.name %></span></label>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+  <div class="form-actions"><a class="btn btn-light" href="/admin/institutions">Cancel</a><button class="btn btn-primary" type="submit">Create institution</button></div>
+</form>
+<%- include('../partials/end') %>

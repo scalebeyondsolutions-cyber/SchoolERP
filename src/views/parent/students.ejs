@@ -1,0 +1,37 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="mb-4">
+    <h3>Select a student</h3>
+    <p class="text-secondary mb-0">Choose a student to open their portal. You can switch students at any time from the navigation.</p>
+  </div>
+  <% if (students.length) { %>
+    <div class="row g-3">
+      <% students.forEach((student) => { %>
+        <div class="col-12">
+          <div class="card p-3 border shadow-sm">
+            <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+              <% if (student.image_path) { %>
+                <img src="/parent/students/<%= student.id %>/image" alt="" class="rounded-circle flex-shrink-0" width="72" height="72" style="object-fit:cover">
+              <% } else { %>
+                <span class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width:72px;height:72px" aria-hidden="true">
+                  <i class="bi bi-person fs-2 text-secondary"></i>
+                </span>
+              <% } %>
+              <div class="flex-grow-1">
+                <h4 class="fw-semibold fs-5 mb-1"><%= [student.title, student.first_name, student.last_name].filter(Boolean).join(' ') %></h4>
+                <div class="small text-secondary">Student ID: <%= student.student_code || '—' %></div>
+                <div class="text-secondary mt-1">Class: <%= student.class_name || '—' %> - <%= student.section_name || '—' %></div>
+              </div>
+              <form method="post" action="/parent/students/<%= student.id %>/select">
+                <button type="submit" class="btn btn-primary">Open student portal</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">No active students are linked to this parent account. Contact your institution administrator for assistance.</div>
+  <% } %>
+</div>
+<%- include('../partials/end') %>

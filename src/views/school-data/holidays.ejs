@@ -1,0 +1,55 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div><h3>Holidays</h3><p class="text-secondary mb-0">Manage institution holidays and dates.</p></div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#holidayModal"><i class="bi bi-plus-lg me-1"></i>Add Holiday</button>
+  </div>
+  <%- include('../partials/pagination', { basePath, search, totalRecords, currentPage, totalPages, pageSize }) %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Code</th><th>Holiday</th><th>Date</th><th>Is Active</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% rows.forEach((item) => { %>
+          <tr>
+            <td><%= item.code %></td><td class="fw-semibold"><%= item.name %></td><td><%= item.holiday_date %></td>
+            <td><span class="badge <%= item.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= item.is_active ? 'Yes' : 'No' %></span></td>
+            <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#holidayModal" data-edit-item data-id="<%= item.id %>" data-code="<%= item.code %>" data-name="<%= item.name %>" data-date="<%= item.holiday_date %>" data-active="<%= item.is_active %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="5" class="empty-state">No holidays found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="holidayModal" tabindex="-1" aria-labelledby="holidayModalTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form id="holidayForm" method="post" action="<%= basePath %>">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="holidayModalTitle">Add Holiday</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="holidayCode">Code *</label><input class="form-control" id="holidayCode" name="code" maxlength="40" required></div>
+        <div class="mb-3"><label class="form-label" for="holidayName">Holiday *</label><input class="form-control" id="holidayName" name="name" maxlength="150" required></div>
+        <div class="mb-3"><label class="form-label" for="holidayDate">Date *</label><input class="form-control" id="holidayDate" name="holiday_date" type="date" required></div>
+        <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" checked>Active</label>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Holiday</button></div>
+    </form>
+  </div></div>
+</div>
+<script>
+  document.getElementById('holidayModal').addEventListener('show.bs.modal', (event) => {
+    const form = document.getElementById('holidayForm');
+    const button = event.relatedTarget;
+    form.reset();
+    form.action = '<%= basePath %>';
+    document.getElementById('holidayModalTitle').textContent = 'Add Holiday';
+    if (button && button.hasAttribute('data-edit-item')) {
+      form.action = `<%= basePath %>/${button.dataset.id}`;
+      document.getElementById('holidayModalTitle').textContent = 'Edit Holiday';
+      document.getElementById('holidayCode').value = button.dataset.code;
+      document.getElementById('holidayName').value = button.dataset.name;
+      document.getElementById('holidayDate').value = button.dataset.date;
+      form.querySelector('[name="is_active"]').checked = button.dataset.active === '1';
+    }
+  });
+</script>
+<%- include('../partials/end') %>

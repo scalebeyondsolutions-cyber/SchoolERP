@@ -1,0 +1,74 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div><h3>Subjects</h3><p class="text-secondary mb-0">Manage subjects by class, section, and academic year.</p></div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#subjectModal"><i class="bi bi-plus-lg me-1"></i>Add Subject</button>
+  </div>
+  <%- include('../partials/pagination', { basePath, search, totalRecords, currentPage, totalPages, pageSize }) %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Code</th><th>Subject Name</th><th>Class</th><th>Section</th><th>Academic Year</th><th>Is Active</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% rows.forEach((item) => { %>
+          <tr>
+            <td><%= item.code %></td><td class="fw-semibold"><%= item.name %></td><td><%= item.class_name %></td>
+            <td><%= item.section_name %></td><td><%= item.academic_year_name %></td>
+            <td><span class="badge <%= item.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= item.is_active ? 'Yes' : 'No' %></span></td>
+            <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#subjectModal" data-edit-item data-id="<%= item.id %>" data-code="<%= item.code %>" data-name="<%= item.name %>" data-class-id="<%= item.class_id %>" data-section-id="<%= item.section_id %>" data-year-id="<%= item.academic_year_id %>" data-active="<%= item.is_active %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="7" class="empty-state">No subjects found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="subjectModal" tabindex="-1" aria-labelledby="subjectModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <form id="subjectForm" method="post" action="<%= basePath %>">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="subjectModalTitle">Add Subject</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="subjectCode">Code *</label><input class="form-control" id="subjectCode" name="code" maxlength="40" required></div>
+          <div class="col-md-6"><label class="form-label" for="subjectName">Subject Name *</label><input class="form-control" id="subjectName" name="name" maxlength="100" required></div>
+          <div class="col-md-4"><label class="form-label" for="subjectClass">Class *</label><select class="form-select" id="subjectClass" name="class_id" required><option value="">Select a class</option><% classes.forEach((item) => { %><option value="<%= item.id %>"><%= item.name %></option><% }) %></select></div>
+          <div class="col-md-4"><label class="form-label" for="subjectSection">Section *</label><select class="form-select" id="subjectSection" name="section_id" required><option value="">Select a section</option><% sections.forEach((item) => { %><option value="<%= item.id %>" data-class-id="<%= item.class_id %>"><%= item.name %></option><% }) %></select></div>
+          <div class="col-md-4"><label class="form-label" for="subjectYear">Academic Year *</label><select class="form-select" id="subjectYear" name="academic_year_id" required><option value="">Select a year</option><% academicYears.forEach((item) => { %><option value="<%= item.id %>"><%= item.name %></option><% }) %></select></div>
+          <div class="col-12"><label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" checked>Active</label></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Subject</button></div>
+    </form>
+  </div></div>
+</div>
+<script>
+  const subjectForm = document.getElementById('subjectForm');
+  const subjectClass = document.getElementById('subjectClass');
+  const subjectSection = document.getElementById('subjectSection');
+  function filterSubjectSections(selectedId) {
+    Array.from(subjectSection.options).forEach((option) => {
+      const visible = !option.value || !subjectClass.value || option.dataset.classId === subjectClass.value;
+      option.hidden = !visible;
+      option.disabled = !visible;
+    });
+    subjectSection.value = selectedId || '';
+  }
+  subjectClass.addEventListener('change', () => filterSubjectSections(''));
+  document.getElementById('subjectModal').addEventListener('show.bs.modal', (event) => {
+    const button = event.relatedTarget;
+    subjectForm.reset();
+    subjectForm.action = '<%= basePath %>';
+    document.getElementById('subjectModalTitle').textContent = 'Add Subject';
+    filterSubjectSections('');
+    if (button && button.hasAttribute('data-edit-item')) {
+      subjectForm.action = `<%= basePath %>/${button.dataset.id}`;
+      document.getElementById('subjectModalTitle').textContent = 'Edit Subject';
+      document.getElementById('subjectCode').value = button.dataset.code;
+      document.getElementById('subjectName').value = button.dataset.name;
+      subjectClass.value = button.dataset.classId;
+      filterSubjectSections(button.dataset.sectionId);
+      document.getElementById('subjectYear').value = button.dataset.yearId;
+      subjectForm.querySelector('[name="is_active"]').checked = button.dataset.active === '1';
+    }
+  });
+</script>
+<%- include('../partials/end') %>

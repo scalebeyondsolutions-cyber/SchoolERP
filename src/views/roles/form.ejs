@@ -1,0 +1,43 @@
+<%- include('../partials/start', { title }) %>
+<form class="content-card form-card" method="post" action="<%= role ? `/admin/roles/${role.id}` : '/admin/roles' %>">
+  <h3>Role details</h3>
+  <p class="text-secondary mb-4">Choose the pages this role can open and its landing page. Page access is assigned with Manage Pages.</p>
+  <div class="row g-3 mb-4">
+    <div class="col-md-5"><label class="form-label" for="name">Role name *</label><input class="form-control" id="name" name="name" maxlength="100" value="<%= role ? role.name : '' %>" required></div>
+    <div class="col-md-7"><label class="form-label" for="description">Description</label><input class="form-control" id="description" name="description" maxlength="500" value="<%= role ? role.description || '' : '' %>" placeholder="Describe this role"></div>
+    <div class="col-md-5">
+      <label class="form-label" for="landing_page_id">Landing Page</label>
+      <select class="form-select" id="landing_page_id" name="landing_page_id">
+        <option value="">Dashboard</option>
+        <% landingPages.forEach((page) => { %>
+          <option value="<%= page.id %>" data-parent="<%= page.parent_code %>" <%= role && String(role.landing_page_id || '') === String(page.id) ? 'selected' : '' %>>
+            <%= page.module_name %> / <%= page.name %>
+          </option>
+        <% }) %>
+      </select>
+      <div class="form-text"><%= role ? 'Only pages already assigned to this role can be selected.' : 'For a new role, grant the selected page under Manage Pages after creating the role.' %></div>
+    </div>
+    <div class="col-md-5 d-flex align-items-center pt-3">
+      <label class="form-check-label" for="is_parent">
+        <input class="form-check-input me-2" id="is_parent" name="is_parent" type="checkbox" <%= role && role.is_parent ? 'checked' : '' %>>
+        Is Parent
+      </label>
+      <div class="form-text ms-3">Parent roles can only be assigned Student Portal pages.</div>
+    </div>
+  </div>
+  <div class="form-actions"><a class="btn btn-light" href="/admin/roles">Cancel</a><button class="btn btn-primary" type="submit"><%= role ? 'Save changes' : 'Add role' %></button></div>
+</form>
+<script>
+  const parentRoleToggle = document.getElementById('is_parent');
+  const landingPageSelect = document.getElementById('landing_page_id');
+  const updateLandingOptions = () => {
+    for (const option of landingPageSelect.options) {
+      if (!option.value) continue;
+      option.hidden = parentRoleToggle.checked && option.dataset.parent !== 'student_portal';
+      if (option.hidden && option.selected) landingPageSelect.value = '';
+    }
+  };
+  parentRoleToggle.addEventListener('change', updateLandingOptions);
+  updateLandingOptions();
+</script>
+<%- include('../partials/end') %>

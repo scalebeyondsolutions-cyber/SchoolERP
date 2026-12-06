@@ -1,0 +1,19 @@
+<%- include('partials/start', { title }) %>
+<% if (currentUser.userType === 'parent' && typeof selectedStudent !== 'undefined' && selectedStudent) { %>
+  <div class="content-card mb-3">
+    <div class="d-flex align-items-center gap-3">
+      <% if (selectedStudent.image_path) { %>
+        <img src="/parent/students/<%= selectedStudent.id %>/image" alt="" class="rounded-circle" width="64" height="64" style="object-fit:cover">
+      <% } %>
+      <div>
+        <h3 class="mb-1"><%= [selectedStudent.title, selectedStudent.first_name, selectedStudent.last_name].filter(Boolean).join(' ') %></h3>
+        <p class="text-secondary mb-0">Student ID: <%= selectedStudent.student_code || '—' %> · Class: <%= selectedStudent.class_name || '—' %> - <%= selectedStudent.section_name || '—' %></p>
+      </div>
+    </div>
+  </div>
+<% } %>
+<div class="content-card">
+  <h3><%= page.name %></h3>
+  <p class="text-secondary mb-0">This page is available in the navigation. Add the <%= page.name.toLowerCase() %> workflow here when it is ready.</p>
+</div>
+<%- include('partials/end') %>

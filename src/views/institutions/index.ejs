@@ -1,0 +1,25 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h3>Institutions</h3><p class="text-secondary mb-0">Each institution has an isolated workspace and administrator login.</p></div>
+    <a class="btn btn-primary" href="/admin/institutions/new"><i class="bi bi-plus-lg me-1"></i> Add institution</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Institution</th><th>Code</th><th>Organization</th><th>License period</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      <% institutions.forEach((institution) => { %>
+        <tr>
+          <td><div class="d-flex align-items-center gap-2"><% if (institution.logo_path) { %><img class="institution-logo" src="<%= institution.logo_path %>" alt=""><% } else { %><span class="institution-logo-placeholder"><i class="bi bi-building"></i></span><% } %><span class="fw-semibold"><%= institution.name %></span></div></td>
+          <td><%= institution.code %></td><td><%= institution.organization_name %></td>
+          <td><%= institution.license_valid_from || '—' %> <span class="text-secondary">to</span> <%= institution.license_valid_to || '—' %></td>
+          <td><span class="badge <%= institution.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= institution.is_active ? 'Active' : 'Inactive' %></span></td>
+          <td><form method="post" action="/admin/institutions/<%= institution.id %>/status"><button class="btn btn-sm btn-outline-secondary" type="submit"><%= institution.is_active ? 'Deactivate' : 'Activate' %></button></form></td>
+        </tr>
+      <% }) %>
+      <% if (!institutions.length) { %><tr><td colspan="6" class="empty-state">No institutions yet. Create an organization first.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/end') %>

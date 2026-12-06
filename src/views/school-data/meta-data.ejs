@@ -1,0 +1,180 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div><h3>Meta Data</h3><p class="text-secondary mb-0">Manage dropdown groups and their values.</p></div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#metaDataModal"><i class="bi bi-plus-lg me-1"></i>Add Meta Data</button>
+  </div>
+  <%- include('../partials/pagination', { basePath, search, totalRecords, currentPage, totalPages, pageSize }) %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Meta Data</th><th>Values</th><th>Is Active</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% rows.forEach((item) => { %>
+          <tr>
+            <td><span class="fw-semibold"><%= item.name %></span><div class="small text-secondary"><%= item.code %></div></td>
+            <td><button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#metaValuesModal" data-values-id="<%= item.id %>" data-values-name="<%= item.name %>"><i class="bi bi-card-list me-1"></i><%= item.value_count %> values</button></td>
+            <td><span class="badge <%= item.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= item.is_active ? 'Yes' : 'No' %></span></td>
+            <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#metaDataModal" data-edit-item data-id="<%= item.id %>" data-code="<%= item.code %>" data-name="<%= item.name %>" data-active="<%= item.is_active %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="4" class="empty-state">No meta data found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="metaDataModal" tabindex="-1" aria-labelledby="metaDataModalTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form id="metaDataForm" method="post" action="<%= basePath %>">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="metaDataModalTitle">Add Meta Data</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="metaDataCode">Code *</label><input class="form-control" id="metaDataCode" name="code" maxlength="50" required></div>
+        <div class="mb-3"><label class="form-label" for="metaDataName">Meta Data *</label><input class="form-control" id="metaDataName" name="name" maxlength="100" required></div>
+        <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" checked>Active</label>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Meta Data</button></div>
+    </form>
+  </div></div>
+</div>
+<div class="modal fade" id="metaValuesModal" tabindex="-1" aria-labelledby="metaValuesModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="metaValuesModalTitle">Meta Data Values</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-body">
+      <div id="metaValuesError" class="alert alert-danger d-none"></div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Value Code</th><th>Value Name</th><th>Sequence Order</th><th>Is Active</th><th></th></tr></thead>
+          <tbody id="metaValuesRows"><tr><td colspan="5" class="empty-state">Loading values...</td></tr></tbody>
+        </table>
+      </div>
+      <button id="addMetaValueButton" class="btn btn-sm btn-outline-primary mb-3" type="button"><i class="bi bi-plus-lg me-1"></i>Add Value</button>
+      <form id="metaValueForm" class="border rounded p-3 d-none" method="post">
+        <input type="hidden" name="value_id">
+        <h3 id="metaValueFormTitle" class="h6 mb-3">Add Value</h3>
+        <div class="row g-2">
+          <div class="col-md-3"><label class="form-label" for="metaValueCode">Value Code *</label><input class="form-control" id="metaValueCode" name="code" maxlength="50" required></div>
+          <div class="col-md-4"><label class="form-label" for="metaValueName">Value Name *</label><input class="form-control" id="metaValueName" name="value_name" maxlength="100" required></div>
+          <div class="col-md-3"><label class="form-label" for="metaValueSequence">Sequence Order</label><input class="form-control" id="metaValueSequence" name="sequence_order" type="number" min="0" value="0" required></div>
+          <div class="col-md-2 d-flex align-items-end pb-2"><label class="form-check-label"><input class="form-check-input me-1" type="checkbox" name="is_active" checked>Active</label></div>
+        </div>
+        <div class="text-end mt-3"><button class="btn btn-sm btn-light" id="cancelMetaValueButton" type="button">Cancel</button><button class="btn btn-sm btn-primary" type="submit">Save Value</button></div>
+      </form>
+    </div>
+  </div></div>
+</div>
+<script>
+  const metaDataForm = document.getElementById('metaDataForm');
+  document.getElementById('metaDataModal').addEventListener('show.bs.modal', (event) => {
+    const button = event.relatedTarget;
+    metaDataForm.reset();
+    metaDataForm.action = '<%= basePath %>';
+    document.getElementById('metaDataModalTitle').textContent = 'Add Meta Data';
+    if (button && button.hasAttribute('data-edit-item')) {
+      metaDataForm.action = `<%= basePath %>/${button.dataset.id}`;
+      document.getElementById('metaDataModalTitle').textContent = 'Edit Meta Data';
+      document.getElementById('metaDataCode').value = button.dataset.code;
+      document.getElementById('metaDataName').value = button.dataset.name;
+      metaDataForm.querySelector('[name="is_active"]').checked = button.dataset.active === '1';
+    }
+  });
+
+  const valuesModal = document.getElementById('metaValuesModal');
+  const valueForm = document.getElementById('metaValueForm');
+  let currentMetaDataId = null;
+  function resetValueForm() {
+    valueForm.reset();
+    valueForm.querySelector('[name="value_id"]').value = '';
+    document.getElementById('metaValueSequence').value = '0';
+    document.getElementById('metaValueFormTitle').textContent = 'Add Value';
+  }
+  async function loadMetaValues(metaDataId) {
+    currentMetaDataId = String(metaDataId);
+    valueForm.action = `/admin/pages/meta_data/${currentMetaDataId}/values`;
+    document.getElementById('metaValuesError').classList.add('d-none');
+    const rows = document.getElementById('metaValuesRows');
+    rows.replaceChildren();
+    const loading = document.createElement('tr');
+    const loadingCell = document.createElement('td');
+    loadingCell.colSpan = 5;
+    loadingCell.className = 'empty-state';
+    loadingCell.textContent = 'Loading values...';
+    loading.appendChild(loadingCell);
+    rows.appendChild(loading);
+    try {
+      const response = await fetch(valueForm.action, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Unable to load values for this meta data.');
+      const result = await response.json();
+      document.getElementById('metaValuesModalTitle').textContent = `${result.metadata.name} Values`;
+      rows.replaceChildren();
+      if (!result.values.length) {
+        const empty = document.createElement('tr');
+        const cell = document.createElement('td');
+        cell.colSpan = 5;
+        cell.className = 'empty-state';
+        cell.textContent = 'No values have been added.';
+        empty.appendChild(cell);
+        rows.appendChild(empty);
+      }
+      result.values.forEach((item) => {
+        const row = document.createElement('tr');
+        [item.code, item.value_name, item.sequence_order, item.is_active ? 'Yes' : 'No'].forEach((value) => {
+          const cell = document.createElement('td');
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        const actionCell = document.createElement('td');
+        const editButton = document.createElement('button');
+        editButton.type = 'button';
+        editButton.className = 'btn btn-sm btn-outline-secondary';
+        editButton.textContent = 'Edit';
+        editButton.addEventListener('click', () => {
+          resetValueForm();
+          valueForm.querySelector('[name="value_id"]').value = item.id;
+          document.getElementById('metaValueCode').value = item.code;
+          document.getElementById('metaValueName').value = item.value_name;
+          document.getElementById('metaValueSequence').value = item.sequence_order;
+          valueForm.querySelector('[name="is_active"]').checked = Boolean(item.is_active);
+          document.getElementById('metaValueFormTitle').textContent = 'Edit Value';
+          valueForm.classList.remove('d-none');
+        });
+        actionCell.appendChild(editButton);
+        row.appendChild(actionCell);
+        rows.appendChild(row);
+      });
+    } catch (error) {
+      const message = document.getElementById('metaValuesError');
+      message.textContent = error.message;
+      message.classList.remove('d-none');
+      rows.replaceChildren();
+    }
+  }
+  valuesModal.addEventListener('show.bs.modal', (event) => {
+    const button = event.relatedTarget;
+    if (button && button.hasAttribute('data-values-id')) {
+      document.getElementById('metaValuesModalTitle').textContent = `${button.dataset.valuesName} Values`;
+      resetValueForm();
+      valueForm.classList.add('d-none');
+      loadMetaValues(button.dataset.valuesId);
+    }
+  });
+  document.getElementById('addMetaValueButton').addEventListener('click', () => {
+    resetValueForm();
+    valueForm.classList.remove('d-none');
+  });
+  document.getElementById('cancelMetaValueButton').addEventListener('click', () => {
+    valueForm.classList.add('d-none');
+    resetValueForm();
+  });
+  window.addEventListener('load', () => {
+    const metaDataId = new URLSearchParams(window.location.search).get('values');
+    if (!metaDataId) return;
+    const button = Array.from(document.querySelectorAll('[data-values-id]'))
+      .find((item) => item.dataset.valuesId === metaDataId);
+    if (button) {
+      bootstrap.Modal.getOrCreateInstance(valuesModal).show();
+      resetValueForm();
+      valueForm.classList.add('d-none');
+      loadMetaValues(metaDataId);
+    }
+  });
+</script>
+<%- include('../partials/end') %>

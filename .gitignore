@@ -1,0 +1,6 @@
+node_modules/
+.env
+uploads/
+storage/staff-images/
+storage/student-images/
+npm-debug.log*

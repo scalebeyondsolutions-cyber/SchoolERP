@@ -1,0 +1,40 @@
+<%- include('../partials/start', { title }) %>
+<form class="content-card form-card" method="post" action="/admin/roles/<%= role.id %>/pages">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h3>Manage pages: <%= role.name %></h3>
+      <p class="text-secondary mb-0">
+        <% if (role.is_parent) { %>
+          Only Student Portal pages are available to a parent role.
+        <% } else { %>
+          Pages from enabled modules are listed; core Roles and Users pages are always available.
+        <% } %>
+      </p>
+    </div>
+  </div>
+  <% const moduleNames = [...new Set(pages.map((page) => page.module_name))]; %>
+  <% if (moduleNames.length) { %>
+    <div class="role-page-groups">
+      <% moduleNames.forEach((moduleName) => { %>
+        <section class="role-page-group">
+          <h4><%= moduleName %></h4>
+          <div class="module-grid">
+            <% pages.filter((page) => page.module_name === moduleName).forEach((page) => { %>
+              <label class="module-option">
+                <input class="form-check-input" type="checkbox" name="pages" value="<%= page.id %>" <%= selectedPages.includes(String(page.id)) ? 'checked' : '' %>>
+                <span><%= page.name %></span>
+              </label>
+            <% }) %>
+          </div>
+        </section>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p class="empty-state">No pages are available. Enable modules for this institution first.</p>
+  <% } %>
+  <div class="form-actions">
+    <a class="btn btn-light" href="/admin/roles">Cancel</a>
+    <button class="btn btn-primary" type="submit">Save page access</button>
+  </div>
+</form>
+<%- include('../partials/end') %>

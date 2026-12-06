@@ -1,0 +1,11 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <h3>Available modules</h3>
+  <p class="text-secondary mb-3">Select modules while creating an institution to enable the licensed feature set.</p>
+  <div class="module-grid">
+    <% modules.forEach((module) => { %>
+      <div class="module-option"><span class="module-dot"></span><span><%= module.name %></span><span class="badge ms-auto <%= module.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= module.is_active ? 'Active' : 'Inactive' %></span></div>
+    <% }) %>
+  </div>
+</div>
+<%- include('../partials/end') %>

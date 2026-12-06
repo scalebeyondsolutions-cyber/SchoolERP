@@ -1,0 +1,62 @@
+<%- include('../partials/start', { title }) %>
+<form class="content-card form-card" method="post" action="<%= user ? `/admin/users/${user.id}` : '/admin/users' %>">
+  <h3><%= user ? 'Edit user' : 'Add user' %></h3>
+  <p class="text-secondary mb-4">Assign this account to a role in your institution.</p>
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label" for="username">User name / Login ID *</label>
+      <input class="form-control" id="username" name="username" maxlength="80" value="<%= user ? user.username : '' %>" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="display_name">Display name *</label>
+      <input class="form-control" id="display_name" name="display_name" maxlength="150" value="<%= user ? user.display_name : '' %>" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="user_type">Account type *</label>
+      <select class="form-select" id="user_type" name="user_type" required>
+        <% const accountTypes = [['institution', 'Institution admin'], ['staff', 'Staff'], ['student', 'Student'], ['parent', 'Parent']]; %>
+        <% accountTypes.forEach(([value, label]) => { %>
+          <option value="<%= value %>" <%= (user ? user.user_type : 'institution') === value ? 'selected' : '' %>><%= label %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="role_id">Role *</label>
+      <select class="form-select" id="role_id" name="role_id" required>
+        <option value="">Select a role</option>
+        <% roles.forEach((role) => { %>
+          <option value="<%= role.id %>" data-is-parent="<%= role.is_parent ? '1' : '0' %>" <%= user && String(user.role_id) === String(role.id) ? 'selected' : '' %>><%= role.name %><%= role.is_parent ? ' (Parent)' : '' %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="password"><%= user ? 'New password' : 'Password *' %></label>
+      <input class="form-control" id="password" name="password" type="password" autocomplete="new-password" minlength="8" <%= user ? '' : 'required' %>>
+      <div class="form-text"><%= user ? 'Leave blank to keep the current password.' : 'At least 8 characters.' %></div>
+    </div>
+    <% if (user) { %>
+      <div class="col-md-6 d-flex align-items-center pt-3">
+        <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" <%= user.is_active ? 'checked' : '' %>>Account active</label>
+      </div>
+    <% } %>
+  </div>
+  <div class="form-actions">
+    <a class="btn btn-light" href="/admin/users">Cancel</a>
+    <button class="btn btn-primary" type="submit"><%= user ? 'Save changes' : 'Add user' %></button>
+  </div>
+</form>
+<script>
+  const accountTypeSelect = document.getElementById('user_type');
+  const roleSelect = document.getElementById('role_id');
+  const filterRoles = () => {
+    const parentAccount = accountTypeSelect.value === 'parent';
+    for (const option of roleSelect.options) {
+      if (!option.value) continue;
+      option.disabled = parentAccount !== (option.dataset.isParent === '1');
+      if (option.disabled && option.selected) roleSelect.value = '';
+    }
+  };
+  accountTypeSelect.addEventListener('change', filterRoles);
+  filterRoles();
+</script>
+<%- include('../partials/end') %>

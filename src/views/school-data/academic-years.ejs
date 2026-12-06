@@ -1,0 +1,53 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div><h3>Academic Years</h3><p class="text-secondary mb-0">Manage academic years for this institution.</p></div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#yearModal"><i class="bi bi-plus-lg me-1"></i>Add Academic Year</button>
+  </div>
+  <%- include('../partials/pagination', { basePath, search, totalRecords, currentPage, totalPages, pageSize }) %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Code</th><th>Academic Year</th><th>Is Active</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% rows.forEach((item) => { %>
+          <tr>
+            <td><%= item.code %></td><td class="fw-semibold"><%= item.name %></td>
+            <td><span class="badge <%= item.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= item.is_active ? 'Yes' : 'No' %></span></td>
+            <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#yearModal" data-edit-item data-id="<%= item.id %>" data-code="<%= item.code %>" data-name="<%= item.name %>" data-active="<%= item.is_active %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="4" class="empty-state">No academic years found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="yearModal" tabindex="-1" aria-labelledby="yearModalTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form id="yearForm" method="post" action="<%= basePath %>">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="yearModalTitle">Add Academic Year</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="yearCode">Code *</label><input class="form-control" id="yearCode" name="code" maxlength="40" required></div>
+        <div class="mb-3"><label class="form-label" for="yearName">Academic Year *</label><input class="form-control" id="yearName" name="name" maxlength="100" placeholder="2026-2027" required></div>
+        <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" checked>Active</label>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Academic Year</button></div>
+    </form>
+  </div></div>
+</div>
+<script>
+  document.getElementById('yearModal').addEventListener('show.bs.modal', (event) => {
+    const form = document.getElementById('yearForm');
+    const button = event.relatedTarget;
+    form.reset();
+    form.action = '<%= basePath %>';
+    document.getElementById('yearModalTitle').textContent = 'Add Academic Year';
+    if (button && button.hasAttribute('data-edit-item')) {
+      form.action = `<%= basePath %>/${button.dataset.id}`;
+      document.getElementById('yearModalTitle').textContent = 'Edit Academic Year';
+      document.getElementById('yearCode').value = button.dataset.code;
+      document.getElementById('yearName').value = button.dataset.name;
+      form.querySelector('[name="is_active"]').checked = button.dataset.active === '1';
+    }
+  });
+</script>
+<%- include('../partials/end') %>

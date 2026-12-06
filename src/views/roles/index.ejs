@@ -1,0 +1,27 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h3>Roles</h3><p class="text-secondary mb-0">Manage institution roles, page access, and descriptions.</p></div>
+    <a class="btn btn-primary" href="/admin/roles/new"><i class="bi bi-plus-lg me-1"></i> Add role</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Role name</th><th>Description</th><th>Is Parent</th><th>Landing Page</th><th>Pages assigned</th><th>Manage pages</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% roles.forEach((role) => { %>
+          <tr>
+            <td class="fw-semibold"><%= role.name %></td>
+            <td><%= role.description || '—' %></td>
+            <td><%= role.is_parent ? 'Yes' : 'No' %></td>
+            <td><%= role.landing_page_name || 'Dashboard' %></td>
+            <td><%= role.page_count %></td>
+            <td><a class="btn btn-sm btn-outline-primary" href="/admin/roles/<%= role.id %>/pages"><i class="bi bi-list-check me-1"></i>Manage Pages</a></td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="/admin/roles/<%= role.id %>/edit"><i class="bi bi-pencil me-1"></i>Edit</a></td>
+          </tr>
+        <% }) %>
+        <% if (!roles.length) { %><tr><td colspan="7" class="empty-state">No roles have been configured.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/end') %>

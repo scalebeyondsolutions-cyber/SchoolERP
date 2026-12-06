@@ -1,0 +1,8 @@
+<%- include('partials/start', { title }) %>
+<div class="content-card error-card">
+  <div class="error-icon"><i class="bi bi-exclamation-circle"></i></div>
+  <h2><%= title %></h2>
+  <p class="text-secondary"><%= message %></p>
+  <a class="btn btn-primary" href="<%= currentUser ? '/dashboard' : '/login' %>">Return to <%= currentUser ? 'dashboard' : 'sign in' %></a>
+</div>
+<%- include('partials/end') %>

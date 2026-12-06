@@ -1,0 +1,278 @@
+<%- include('../partials/start', { title }) %>
+<% const isEdit = Boolean(staff); %>
+<div class="content-card mb-4">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div>
+      <h3><%= isEdit ? 'Edit staff member' : 'Add staff member' %></h3>
+      <p class="text-secondary mb-0"><%= isEdit ? `${staff.employee_no} · ${staff.first_name} ${staff.last_name || ''}` : 'Enter the staff profile and optional login details.' %></p>
+    </div>
+    <a class="btn btn-light" href="<%= basePath %>"><i class="bi bi-arrow-left me-1"></i>Back to Teachers</a>
+  </div>
+  <% if (isEdit) { %>
+    <ul class="nav nav-tabs" id="staffTabs" role="tablist">
+      <li class="nav-item" role="presentation"><button class="nav-link active" id="details-tab" data-bs-toggle="tab" data-bs-target="#details" type="button" role="tab">Details</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="experience-tab" data-bs-toggle="tab" data-bs-target="#experience" type="button" role="tab">Experience</button></li>
+      <li class="nav-item" role="presentation"><button class="nav-link" id="education-tab" data-bs-toggle="tab" data-bs-target="#education" type="button" role="tab">Education</button></li>
+    </ul>
+  <% } %>
+  <div class="<%= isEdit ? 'tab-content pt-4' : 'pt-3' %>">
+    <div class="<%= isEdit ? 'tab-pane fade show active' : '' %>" id="details" role="tabpanel">
+      <form class="form-card" method="post" enctype="multipart/form-data" action="<%= isEdit ? `${basePath}/${staff.id}` : basePath %>">
+        <section class="mb-4">
+          <h4 class="h6 border-bottom pb-2 mb-3">Personal Details</h4>
+          <div class="row g-3">
+            <% const personalMetaFields = [
+              ['title_value_id', 'title', 'Title'],
+              ['gender_value_id', 'gender', 'Gender'],
+              ['religion_value_id', 'religion', 'Religion'],
+              ['category_value_id', 'category', 'Category'],
+              ['marital_status_value_id', 'marital_status', 'Marital Status'],
+              ['blood_group_value_id', 'blood_group', 'Blood Group']
+            ]; %>
+            <% personalMetaFields.forEach(([field, code, label]) => { %>
+              <div class="col-md-4">
+                <label class="form-label" for="<%= field %>"><%= label %></label>
+                <select class="form-select" id="<%= field %>" name="<%= field %>">
+                  <option value="">Select <%= label.toLowerCase() %></option>
+                  <% (metadataOptions[code] || []).forEach((item) => { %>
+                    <option value="<%= item.id %>" <%= staff && String(staff[field]) === String(item.id) ? 'selected' : '' %>><%= item.value_name %><%= item.is_active ? '' : ' (Inactive)' %></option>
+                  <% }) %>
+                </select>
+              </div>
+            <% }) %>
+            <div class="col-md-4"><label class="form-label" for="first_name">First Name *</label><input class="form-control" id="first_name" name="first_name" maxlength="100" value="<%= staff ? staff.first_name : '' %>" required></div>
+            <div class="col-md-4"><label class="form-label" for="last_name">Last Name</label><input class="form-control" id="last_name" name="last_name" maxlength="100" value="<%= staff ? staff.last_name || '' : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="date_of_birth">Date Of Birth</label><input class="form-control" id="date_of_birth" name="date_of_birth" type="date" value="<%= staff ? staff.date_of_birth : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="mobile_no">Mobile No</label><input class="form-control" id="mobile_no" name="mobile_no" maxlength="30" value="<%= staff ? staff.mobile_no || '' : '' %>"></div>
+            <div class="col-md-4"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" maxlength="190" value="<%= staff ? staff.email || '' : '' %>"></div>
+          </div>
+        </section>
+        <section class="mb-4">
+          <h4 class="h6 border-bottom pb-2 mb-3">Employment Details</h4>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="employee_no">Employee No / Staff No *</label><input class="form-control" id="employee_no" name="employee_no" maxlength="40" value="<%= staff ? staff.employee_no : '' %>" required></div>
+            <div class="col-md-4"><label class="form-label" for="joining_date">Joining Date</label><input class="form-control" id="joining_date" name="joining_date" type="date" value="<%= staff ? staff.joining_date : '' %>"></div>
+            <% const employmentMetaFields = [
+              ['employee_category_value_id', 'employee_category', 'Employee Category'],
+              ['department_value_id', 'department', 'Department'],
+              ['designation_value_id', 'designation', 'Designation'],
+              ['employment_status_value_id', 'employment_status', 'Employment Status'],
+              ['mode_of_employment_value_id', 'mode_of_employment', 'Mode Of Employment']
+            ]; %>
+            <% employmentMetaFields.forEach(([field, code, label]) => { %>
+              <div class="col-md-4">
+                <label class="form-label" for="<%= field %>"><%= label %></label>
+                <select class="form-select" id="<%= field %>" name="<%= field %>">
+                  <option value="">Select <%= label.toLowerCase() %></option>
+                  <% (metadataOptions[code] || []).forEach((item) => { %>
+                    <option value="<%= item.id %>" <%= staff && String(staff[field]) === String(item.id) ? 'selected' : '' %>><%= item.value_name %><%= item.is_active ? '' : ' (Inactive)' %></option>
+                  <% }) %>
+                </select>
+              </div>
+            <% }) %>
+            <div class="col-md-4">
+              <label class="form-label" for="reporting_to_id">Reporting To</label>
+              <select class="form-select" id="reporting_to_id" name="reporting_to_id">
+                <option value="">No reporting person</option>
+                <% reportingPeople.forEach((item) => { %>
+                  <option value="<%= item.id %>" <%= staff && String(staff.reporting_to_id || '') === String(item.id) ? 'selected' : '' %>><%= item.employee_no %> — <%= [item.first_name, item.last_name].filter(Boolean).join(' ') %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-4"><label class="form-label" for="relieving_date">Relieving Date</label><input class="form-control" id="relieving_date" name="relieving_date" type="date" value="<%= staff ? staff.relieving_date : '' %>"></div>
+            <div class="col-md-8"><label class="form-label" for="termination_reason">Termination Reason</label><textarea class="form-control" id="termination_reason" name="termination_reason" rows="2" maxlength="2000"><%= staff ? staff.termination_reason || '' : '' %></textarea></div>
+          </div>
+        </section>
+        <section class="mb-4">
+          <h4 class="h6 border-bottom pb-2 mb-3">Identity and Bank Details</h4>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="aadhaar">Aadhaar</label><input class="form-control" id="aadhaar" name="aadhaar" maxlength="40" value="<%= staff ? staff.aadhaar : '' %>" autocomplete="off"></div>
+            <div class="col-md-4"><label class="form-label" for="pan_code">PAN Code</label><input class="form-control" id="pan_code" name="pan_code" maxlength="40" value="<%= staff ? staff.pan_code : '' %>" autocomplete="off"></div>
+            <div class="col-md-4"><label class="form-label" for="bank_name">Bank Name</label><input class="form-control" id="bank_name" name="bank_name" maxlength="150" value="<%= staff ? staff.bank_name : '' %>" autocomplete="off"></div>
+            <div class="col-md-4"><label class="form-label" for="bank_account">Bank Account</label><input class="form-control" id="bank_account" name="bank_account" maxlength="60" value="<%= staff ? staff.bank_account : '' %>" autocomplete="off"></div>
+            <div class="col-md-4"><label class="form-label" for="ifsc_code">IFSC Code</label><input class="form-control" id="ifsc_code" name="ifsc_code" maxlength="30" value="<%= staff ? staff.ifsc_code : '' %>" autocomplete="off"></div>
+            <div class="col-12"><div class="form-text">Aadhaar, PAN, and bank details are encrypted before they are stored.</div></div>
+          </div>
+        </section>
+        <section class="mb-4">
+          <h4 class="h6 border-bottom pb-2 mb-3">Login Access</h4>
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label" for="login_id">Login ID</label><input class="form-control" id="login_id" name="login_id" maxlength="80" value="<%= staff ? staff.login_id || '' : '' %>" data-login-required autocomplete="username"></div>
+            <div class="col-md-4"><label class="form-label" for="password"><%= isEdit ? 'New Password' : 'Password' %></label><input class="form-control" id="password" name="password" type="password" minlength="8" autocomplete="new-password" <%= isEdit && staff.user_id ? '' : 'data-login-required' %>></div>
+            <div class="col-md-4">
+              <label class="form-label" for="role_id">Role</label>
+              <select class="form-select" id="role_id" name="role_id" data-login-required>
+                <option value="">Select a role</option>
+                <% roles.filter((role) => !role.is_parent).forEach((role) => { %>
+                  <option value="<%= role.id %>" <%= staff && String(staff.role_id || '') === String(role.id) ? 'selected' : '' %>><%= role.name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+              <label class="form-check-label"><input class="form-check-input me-2" id="is_login_access" type="checkbox" name="is_login_access" <%= staff ? (staff.is_login_access ? 'checked' : '') : '' %>>Is Login Access</label>
+            </div>
+            <div class="col-md-8 d-flex align-items-end">
+              <span class="form-text"><%= isEdit && staff.user_id ? 'Leave New Password blank to keep the current password. Turning off access deactivates the linked account.' : 'Enabling login access creates a staff account with this role.' %></span>
+            </div>
+          </div>
+        </section>
+        <section class="mb-4">
+          <h4 class="h6 border-bottom pb-2 mb-3">Status and Image</h4>
+          <div class="row g-3">
+            <div class="col-md-4 d-flex align-items-center">
+              <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_reporting_person" <%= staff && staff.is_reporting_person ? 'checked' : '' %>>Is Reporting Person</label>
+            </div>
+            <div class="col-md-4 d-flex align-items-center">
+              <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" <%= staff ? (staff.is_active ? 'checked' : '') : 'checked' %>>Is Active</label>
+            </div>
+            <div class="col-md-4"><label class="form-label" for="image">Image</label><input class="form-control" id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp"><div class="form-text">PNG, JPEG, or WebP; maximum 2 MB.</div></div>
+            <% if (staff && staff.image_path) { %><div class="col-12"><img src="<%= basePath %>/<%= staff.id %>/image" alt="Current staff photo" class="rounded" width="88" height="88" style="object-fit:cover"></div><% } %>
+          </div>
+        </section>
+        <div class="form-actions">
+          <a class="btn btn-light" href="<%= basePath %>">Cancel</a>
+          <button class="btn btn-primary" type="submit"><%= isEdit ? 'Save Staff Details' : 'Add Staff' %></button>
+        </div>
+      </form>
+    </div>
+    <% if (isEdit) { %>
+      <div class="tab-pane fade" id="experience" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div><h4 class="h5 mb-1">Experience</h4><p class="text-secondary mb-0">Previous employment history.</p></div>
+          <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#experienceModal"><i class="bi bi-plus-lg me-1"></i>Add Experience</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>From Date</th><th>To Date</th><th>Worked Institution</th><th>Total Experience Year</th><th>Designation</th><th>Edit</th></tr></thead>
+            <tbody>
+              <% experiences.forEach((item) => { %>
+                <tr>
+                  <td><%= item.from_date %></td><td><%= item.to_date || '—' %></td><td><%= item.worked_institution %></td>
+                  <td><%= item.total_experience_year %></td><td><%= item.designation %></td>
+                  <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#experienceModal" data-edit-item data-id="<%= item.id %>" data-from-date="<%= item.from_date %>" data-to-date="<%= item.to_date || '' %>" data-institution="<%= item.worked_institution %>" data-years="<%= item.total_experience_year %>" data-designation="<%= item.designation %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+                </tr>
+              <% }) %>
+              <% if (!experiences.length) { %><tr><td colspan="6" class="empty-state">No experience details have been added.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane fade" id="education" role="tabpanel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div><h4 class="h5 mb-1">Education</h4><p class="text-secondary mb-0">Academic qualifications.</p></div>
+          <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#educationModal"><i class="bi bi-plus-lg me-1"></i>Add Education</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead><tr><th>Course / Degree</th><th>Year of Completion</th><th>Percentage</th><th>Studied Institution</th><th>Edit</th></tr></thead>
+            <tbody>
+              <% education.forEach((item) => { %>
+                <tr>
+                  <td><%= item.course_degree %></td><td><%= item.year_of_completion %></td><td><%= item.percentage === null ? '—' : `${item.percentage}%` %></td><td><%= item.studied_institution %></td>
+                  <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#educationModal" data-edit-item data-id="<%= item.id %>" data-course="<%= item.course_degree %>" data-year="<%= item.year_of_completion %>" data-percentage="<%= item.percentage === null ? '' : item.percentage %>" data-institution="<%= item.studied_institution %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+                </tr>
+              <% }) %>
+              <% if (!education.length) { %><tr><td colspan="5" class="empty-state">No education details have been added.</td></tr><% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (isEdit) { %>
+  <div class="modal fade" id="experienceModal" tabindex="-1" aria-labelledby="experienceModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg"><div class="modal-content">
+      <form id="experienceForm" method="post" action="<%= basePath %>/<%= staff.id %>/experiences">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="experienceModalTitle">Add Experience</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body"><div class="row g-3">
+          <div class="col-md-6"><label class="form-label" for="experienceFrom">From Date *</label><input class="form-control" id="experienceFrom" name="from_date" type="date" required></div>
+          <div class="col-md-6"><label class="form-label" for="experienceTo">To Date</label><input class="form-control" id="experienceTo" name="to_date" type="date"></div>
+          <div class="col-md-6"><label class="form-label" for="experienceInstitution">Worked Institution *</label><input class="form-control" id="experienceInstitution" name="worked_institution" maxlength="150" required></div>
+          <div class="col-md-6"><label class="form-label" for="experienceYears">Total Experience Year *</label><input class="form-control" id="experienceYears" name="total_experience_year" type="number" min="0" max="999.99" step="0.01" required></div>
+          <div class="col-12"><label class="form-label" for="experienceDesignation">Designation *</label><input class="form-control" id="experienceDesignation" name="designation" maxlength="100" required></div>
+        </div></div>
+        <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Experience</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="modal fade" id="educationModal" tabindex="-1" aria-labelledby="educationModalTitle" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+      <form id="educationForm" method="post" action="<%= basePath %>/<%= staff.id %>/education">
+        <div class="modal-header"><h2 class="modal-title fs-5" id="educationModalTitle">Add Education</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+        <div class="modal-body"><div class="row g-3">
+          <div class="col-12"><label class="form-label" for="educationCourse">Course / Degree *</label><input class="form-control" id="educationCourse" name="course_degree" maxlength="150" required></div>
+          <div class="col-md-6"><label class="form-label" for="educationYear">Year of Completion *</label><input class="form-control" id="educationYear" name="year_of_completion" type="number" min="1900" max="<%= new Date().getFullYear() + 10 %>" required></div>
+          <div class="col-md-6"><label class="form-label" for="educationPercentage">Percentage</label><input class="form-control" id="educationPercentage" name="percentage" type="number" min="0" max="100" step="0.01"></div>
+          <div class="col-12"><label class="form-label" for="educationInstitution">Studied Institution *</label><input class="form-control" id="educationInstitution" name="studied_institution" maxlength="150" required></div>
+        </div></div>
+        <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Education</button></div>
+      </form>
+    </div></div>
+  </div>
+  <script>
+    const loginAccess = document.getElementById('is_login_access');
+    function updateLoginFields() {
+      document.querySelectorAll('[data-login-required]').forEach((field) => {
+        field.required = loginAccess.checked;
+        field.disabled = !loginAccess.checked;
+      });
+    }
+    loginAccess.addEventListener('change', updateLoginFields);
+    updateLoginFields();
+
+    const experienceModal = document.getElementById('experienceModal');
+    experienceModal.addEventListener('show.bs.modal', (event) => {
+      const button = event.relatedTarget;
+      const form = document.getElementById('experienceForm');
+      form.reset();
+      form.action = '<%= basePath %>/<%= staff.id %>/experiences';
+      document.getElementById('experienceModalTitle').textContent = 'Add Experience';
+      if (button && button.hasAttribute('data-edit-item')) {
+        form.action = `<%= basePath %>/<%= staff.id %>/experiences/${button.dataset.id}`;
+        document.getElementById('experienceModalTitle').textContent = 'Edit Experience';
+        form.querySelector('[name="from_date"]').value = button.dataset.fromDate;
+        form.querySelector('[name="to_date"]').value = button.dataset.toDate;
+        form.querySelector('[name="worked_institution"]').value = button.dataset.institution;
+        form.querySelector('[name="total_experience_year"]').value = button.dataset.years;
+        form.querySelector('[name="designation"]').value = button.dataset.designation;
+      }
+    });
+
+    const educationModal = document.getElementById('educationModal');
+    educationModal.addEventListener('show.bs.modal', (event) => {
+      const button = event.relatedTarget;
+      const form = document.getElementById('educationForm');
+      form.reset();
+      form.action = '<%= basePath %>/<%= staff.id %>/education';
+      document.getElementById('educationModalTitle').textContent = 'Add Education';
+      if (button && button.hasAttribute('data-edit-item')) {
+        form.action = `<%= basePath %>/<%= staff.id %>/education/${button.dataset.id}`;
+        document.getElementById('educationModalTitle').textContent = 'Edit Education';
+        form.querySelector('[name="course_degree"]').value = button.dataset.course;
+        form.querySelector('[name="year_of_completion"]').value = button.dataset.year;
+        form.querySelector('[name="percentage"]').value = button.dataset.percentage;
+        form.querySelector('[name="studied_institution"]').value = button.dataset.institution;
+      }
+    });
+
+    const requestedTab = document.querySelector(`[data-bs-target="${window.location.hash}"]`);
+    if (requestedTab) {
+      document.addEventListener('DOMContentLoaded', () => bootstrap.Tab.getOrCreateInstance(requestedTab).show());
+    }
+  </script>
+<% } else { %>
+  <script>
+    const loginAccess = document.getElementById('is_login_access');
+    function updateLoginFields() {
+      document.querySelectorAll('[data-login-required]').forEach((field) => {
+        field.required = loginAccess.checked;
+        field.disabled = !loginAccess.checked;
+      });
+    }
+    loginAccess.addEventListener('change', updateLoginFields);
+    updateLoginFields();
+  </script>
+<% } %>
+<%- include('../partials/end') %>

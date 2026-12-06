@@ -1,0 +1,21 @@
+<% if (currentUser) { %>
+    </main>
+  </div>
+  <script>
+    document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+      document.body.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('schoolerp-sidebar-collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+    });
+    if (localStorage.getItem('schoolerp-sidebar-collapsed') === '1') document.body.classList.add('sidebar-collapsed');
+    document.querySelectorAll('[data-menu-toggle]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const panel = document.getElementById(button.dataset.menuToggle);
+        panel.classList.toggle('is-open');
+        button.classList.toggle('is-open');
+      });
+    });
+  </script>
+<% } %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

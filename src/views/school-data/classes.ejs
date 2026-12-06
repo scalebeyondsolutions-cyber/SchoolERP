@@ -1,0 +1,53 @@
+<%- include('../partials/start', { title }) %>
+<div class="content-card">
+  <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+    <div><h3>Classes</h3><p class="text-secondary mb-0">Manage classes for this institution.</p></div>
+    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#classModal"><i class="bi bi-plus-lg me-1"></i>Add Class</button>
+  </div>
+  <%- include('../partials/pagination', { basePath, search, totalRecords, currentPage, totalPages, pageSize }) %>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th>Code</th><th>Class Name</th><th>Is Active</th><th>Edit</th></tr></thead>
+      <tbody>
+        <% rows.forEach((item) => { %>
+          <tr>
+            <td><%= item.code %></td><td class="fw-semibold"><%= item.name %></td>
+            <td><span class="badge <%= item.is_active ? 'text-bg-success' : 'text-bg-secondary' %>"><%= item.is_active ? 'Yes' : 'No' %></span></td>
+            <td><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="modal" data-bs-target="#classModal" data-edit-item data-id="<%= item.id %>" data-code="<%= item.code %>" data-name="<%= item.name %>" data-active="<%= item.is_active %>"><i class="bi bi-pencil me-1"></i>Edit</button></td>
+          </tr>
+        <% }) %>
+        <% if (!rows.length) { %><tr><td colspan="4" class="empty-state">No classes found.</td></tr><% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="classModal" tabindex="-1" aria-labelledby="classModalTitle" aria-hidden="true">
+  <div class="modal-dialog"><div class="modal-content">
+    <form id="classForm" method="post" action="<%= basePath %>">
+      <div class="modal-header"><h2 class="modal-title fs-5" id="classModalTitle">Add Class</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="classCode">Code *</label><input class="form-control" id="classCode" name="code" maxlength="40" required></div>
+        <div class="mb-3"><label class="form-label" for="className">Class Name *</label><input class="form-control" id="className" name="name" maxlength="100" required></div>
+        <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="is_active" checked>Active</label>
+      </div>
+      <div class="modal-footer"><button class="btn btn-light" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" type="submit">Save Class</button></div>
+    </form>
+  </div></div>
+</div>
+<script>
+  document.getElementById('classModal').addEventListener('show.bs.modal', (event) => {
+    const form = document.getElementById('classForm');
+    const button = event.relatedTarget;
+    form.reset();
+    form.action = '<%= basePath %>';
+    document.getElementById('classModalTitle').textContent = 'Add Class';
+    if (button && button.hasAttribute('data-edit-item')) {
+      form.action = `<%= basePath %>/${button.dataset.id}`;
+      document.getElementById('classModalTitle').textContent = 'Edit Class';
+      document.getElementById('classCode').value = button.dataset.code;
+      document.getElementById('className').value = button.dataset.name;
+      form.querySelector('[name="is_active"]').checked = button.dataset.active === '1';
+    }
+  });
+</script>
+<%- include('../partials/end') %>

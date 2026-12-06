@@ -1,0 +1,45 @@
+<%- include('partials/start', { title }) %>
+<main class="login-page">
+  <section class="login-brand">
+    <div class="login-brand-content">
+      <div class="login-logo"><i class="bi bi-mortarboard-fill"></i></div>
+      <p class="eyebrow text-white-50">SCHOOL MANAGEMENT, SIMPLIFIED</p>
+      <h1>School ERP</h1>
+      <p class="login-description">One connected workspace for your organization, institutions, students, staff, and families.</p>
+      <div class="login-feature"><i class="bi bi-check-circle"></i> Secure institution-wise access</div>
+      <div class="login-feature"><i class="bi bi-check-circle"></i> One platform for your school community</div>
+    </div>
+    <div class="login-brand-orb"></div>
+  </section>
+  <section class="login-panel">
+    <div class="login-form-wrap">
+      <div class="eyebrow">WELCOME BACK</div>
+      <h2>Sign in to your account</h2>
+      <p class="text-secondary mb-4">Use the login ID provided by your administrator.</p>
+      <% if (error && error.length) { %><div class="alert alert-danger"><%= error[0] %></div><% } %>
+      <form method="post" action="/login">
+        <div class="mb-3">
+          <label for="username" class="form-label">Login ID</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input id="username" name="username" class="form-control" autocomplete="username" required autofocus>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+          </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <label class="form-check-label"><input class="form-check-input me-2" type="checkbox" name="remember" value="1">Remember me</label>
+          <span class="small text-secondary">Need help? Contact your administrator</span>
+        </div>
+        <button class="btn btn-primary w-100 login-submit" type="submit">Sign in <i class="bi bi-arrow-right ms-2"></i></button>
+      </form>
+      <p class="login-footnote"><i class="bi bi-shield-lock me-1"></i>Your school data is protected and kept separate.</p>
+    </div>
+  </section>
+</main>
+<%- include('partials/end') %>
